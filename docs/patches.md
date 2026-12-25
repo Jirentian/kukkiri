@@ -1,4 +1,4 @@
-# Patch files
+# Patch files (alpha)
 
 A patch file holds only what a restore changed: the restored areas, not the whole video. It is small (about 1.5 MB for
 30 seconds of 1080p, a few percent of the restored video), and with the same original video anyone can rebuild the
@@ -11,7 +11,8 @@ kukkiri restore movie.mp4 --patch
 ```
 
 Next to the restored video (`movie.kukkiri-<model>.mp4`) this also writes `movie.kukkiri-<model>.patch.mkv`.
-A patch that fails is not written; the restore itself still finishes.
+A patch that fails is not written; the restore itself still finishes. `KUKKIRI_PATCH_QUALITY` sets the quality of the
+patch's picture (x264's CRF; by default 18 below 720p and 24 from 720p up; lower is sharper and bigger).
 
 ## Apply one
 
@@ -49,7 +50,8 @@ ffmpeg -i movie.mp4 -itsoffset -0.001 -i movie.kukkiri-<model>.patch.mkv -filter
 ```
 
 It does not check that the original is the right file, and it does not handle videos above 30 fps or with an uneven
-frame rate: use `kukkiri apply` or kukkiri-apply for those.
+frame rate: use `kukkiri apply` or kukkiri-apply for those. For a patch made before 0.19.7, put `erosion,` before
+`scale=` (`[1:v:1]erosion,scale=…`), or its restored areas get a thin dark outline.
 
 ## The same original, exactly
 
@@ -71,5 +73,5 @@ Some videos cannot have a patch. They are restored as usual, without one, and a 
 
 ## Versions
 
-The patch format is fixed: every later kukkiri and kukkiri-apply applies the patches made by earlier ones. A patch made
-by a newer version than yours may ask you to update before applying it.
+Patch files are new and their format may change. A patch made by a newer kukkiri asks you to update before applying
+it.

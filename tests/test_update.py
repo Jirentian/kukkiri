@@ -52,10 +52,12 @@ def test_a_release_names_its_package_digest_and_runtime():
     assert rel.wheel_url and rel.wheel_sha256 == "c" * 64 and rel.runtime == "ab" * 8
 
 
-def test_patches_count_and_test_builds_never_update():
+def test_patches_count_and_a_test_build_comes_before_its_release():
     assert update.newer("0.14.1", "0.14.0") and update.newer("v1.0.0", "0.14.9")
     assert not update.newer("0.14.0", "0.14.0") and not update.newer("0.14.1", "0.0.0.dev0")
-    assert not update.newer("0.14.1", "0.14.1.dev3")
+    assert update.newer("0.14.1", "0.14.1.dev3")
+    assert not update.newer("0.14.1", "0.14.2.dev3") and update.newer("0.14.2", "0.14.2.dev3")
+    assert not update.newer("0.14.1", "0.14.1.post1") and not update.newer("nightly", "0.14.0")
 
 
 def test_code_update_only_on_the_same_runtime(tmp_path):

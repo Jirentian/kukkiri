@@ -62,7 +62,13 @@ pip install .
 kukkiri restore input.mp4
 ```
 
-- `restore` with kiyo-v4 and `add-mosaic` work; kiyo-ltx and VR need an NVIDIA GPU.
+- `restore` with kiyo-v4 and `add-mosaic` work; VR needs an NVIDIA GPU. kiyo-ltx is experimental here: very slow (about 1 frame a second) and refused on Macs with less than 64 GB of memory. To set it up, in the same environment:
+
+```
+pip install ".[ltx]"
+LTX=https://github.com/Lightricks/LTX-2/archive/f0f2f8607189c78a72420b2b63cb1975b5eca179.zip
+pip install --no-deps torchaudio==2.11.0 cloudpickle "ltx-core @ $LTX#subdirectory=packages/ltx-core" "ltx-pipelines @ $LTX#subdirectory=packages/ltx-pipelines"
+```
 - A 2-minute 720p film takes about 2 minutes on a high-end chip; smaller chips will be slower.
 - It uses about 3 GB of memory at 1080p and 9 GB at 4K; `--max-1080p` lowers that.
 
@@ -117,7 +123,7 @@ video (`KUKKIRI_SPLIT=1`: about half, in parts, slower). Temporary files go to t
 | `--keep-fps` | kiyo-ltx: keep sources above 30 fps at their full rate (about twice as slow; by default 59.94 becomes 29.97) |
 | `--full-frame` | kiyo-ltx: redraw the whole picture, for mosaics that are not found otherwise (see Limitations) |
 | `--vr sbs` | side-by-side 180° VR video ([details](docs/vr.md)) |
-| `--patch` | also write a small patch file; `kukkiri apply`, or the small kukkiri-apply program on Windows, rebuilds the restored video from it and the original, no GPU needed ([details](docs/patches.md)) |
+| `--patch` | also write a small patch file; `kukkiri apply`, or the small kukkiri-apply program on Windows, rebuilds the restored video from it and the original, no GPU needed (alpha, [details](docs/patches.md)) |
 | `--codec hevc` | HEVC output: about a third smaller at the same quality (`h264`, the default, plays everywhere) |
 | `--quality smaller` / `higher` | Output size and quality: `same` (the default) is about the source's bitrate, `smaller` about 0.7x (a little softer), `higher` about 1.5x |
 | `--gpu 1` | restore on another NVIDIA GPU (numbered as `nvidia-smi` lists them) |

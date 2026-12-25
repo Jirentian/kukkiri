@@ -207,7 +207,9 @@ def _ltx_staged(big: bool = False) -> bool:
     import torch
 
     env = os.environ.get("KUKKIRI_LTX_STAGED")
-    if env:
+    if device.pick() is Device.MPS:
+        staged = False
+    elif env:
         staged = env == "1"
     else:
         from kukkiri import limits
@@ -232,6 +234,8 @@ def _ltx_staged(big: bool = False) -> bool:
 def _ltx_resident_blocks() -> int | None:
     import torch
 
+    if device.pick() is Device.MPS:
+        return None
     env = os.environ.get("KUKKIRI_LTX_RESIDENT_BLOCKS")
     if env:
         return int(env)
@@ -491,7 +495,7 @@ def _build_models(weights_dir: Path, cfg: RemasterConfig, threshold: float, batc
                                                     map_blocks=_ltx_map_blocks(), low_memory=_ltx_low_memory(),
                                                     **_ltx_strength(weights_dir, cfg))
         else:
-            restorer.ltx = LtxRestorer(weights_dir, compile=compile_ok, resident_blocks=_ltx_resident_blocks(),
+            restorer.ltx = LtxRestorer(weights_dir, device.pick().value, compile=compile_ok, resident_blocks=_ltx_resident_blocks(),
                                        **_ltx_strength(weights_dir, cfg))
         restorer.ltx_min_size = cfg.ltx_min_size
     os.environ.setdefault("KUKKIRI_PRIMARY_BATCH", str(batch))

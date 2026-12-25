@@ -10,7 +10,7 @@ from kukkiri import ltx
                                  "CUDA error: out of memory"])
 def test_out_of_memory_is_raised(err):
     r = ltx.LtxRestorer.__new__(ltx.LtxRestorer)
-    r.compiled = True
+    r.compiled, r.device = True, torch.device("cpu")
 
     def boom(n):
         raise RuntimeError(err)

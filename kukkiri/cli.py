@@ -312,6 +312,9 @@ def _gpu_problem() -> str | None:
     return None
 
 
+MAC_LTX_MIN_GB = 64
+
+
 def _restore(args) -> int:
     problem = _gpu_problem()
     if problem:
@@ -332,11 +335,21 @@ def _restore(args) -> int:
     args.model = f"kiyo-{version}"
     from kukkiri.weights import is_ltx
 
-    if pick() is not Device.CUDA and (is_ltx(version) or getattr(args, "vr", None)):
+    if pick() is not Device.CUDA and (is_ltx(version) and pick() is not Device.MPS or getattr(args, "vr", None)):
         print(f"error: {'VR' if getattr(args, 'vr', None) else args.model} needs an NVIDIA or AMD GPU for now; use {MODELS[0]} "
               "without --vr on this machine", file=sys.stderr)
         return 1
-    if is_ltx(version):
+    if is_ltx(version) and pick() is Device.MPS:
+        installed = _ram_gb()
+        if installed is not None and 0 < installed < MAC_LTX_MIN_GB:
+            print(f"error: {args.model} on a Mac needs {MAC_LTX_MIN_GB} GB of memory (this one has {installed:.0f} GB); "
+                  f"use {MODELS[0]} instead", file=sys.stderr)
+            return 1
+        if args.full_frame:
+            print("error: --full-frame does not work on a Mac yet", file=sys.stderr)
+            return 1
+        print(f"note: {args.model} on Apple Silicon is experimental and slow (about 1 restored frame a second)", file=sys.stderr)
+    if is_ltx(version) and pick() is Device.CUDA:
         import torch
 
         gb = torch.cuda.get_device_properties(0).total_memory / 2**30

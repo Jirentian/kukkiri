@@ -196,6 +196,8 @@ class GrowingMp4:
             packets = ain.demux(*ain.streams.audio) if audio else iter(())
             pending = next(packets, None)
 
+            last_dts: dict[int, int] = {}
+
             def audio_until(t: float) -> None:
                 nonlocal pending
                 while pending is not None:
@@ -212,6 +214,12 @@ class GrowingMp4:
                     pending.pts -= shift
                     if pending.dts is not None:
                         pending.dts -= shift
+                        prev = last_dts.get(pending.stream.index)
+                        if prev is not None and pending.dts <= prev:
+                            step = prev + 1 - pending.dts
+                            pending.dts += step
+                            pending.pts += step
+                        last_dts[pending.stream.index] = pending.dts
                     mux(pending, pending.stream.index)
                     pending = next(packets, None)
 
